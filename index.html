@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Device Registry</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#080810;--card:#0f0f1a;--border:#1a1a2e;
+    --accent:#6366f1;--accent2:#22c55e;--text:#e2e2f0;--muted:#444466;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;min-height:100vh;padding:28px 16px 80px}
+  .wrap{max-width:700px;margin:0 auto}
+
+/* Header */
+.hdr{text-align:center;margin-bottom:32px;padding-top:8px}
+.hdr-icon{font-size:36px;margin-bottom:10px;display:block}
+.hdr h1{font-size:24px;font-weight:700;letter-spacing:5px;color:#fff;margin-bottom:6px}
+.hdr p{font-size:10px;color:var(–muted);letter-spacing:3px}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+background:var(–card);border:1px solid var(–border);border-radius:10px;
+padding:12px;color:var(–muted);font-size:11px;letter-spacing:2px;
+cursor:pointer;font-family:inherit;font-weight:700;transition:all .2s}
+.tab.u{background:#0d0d22;border-color:#3a3aaa;color:#8888ee}
+.tab.c{background:#0a150a;border-color:#1a5a1a;color:#44bb44}
+.badge{background:var(–border);color:#333;font-size:10px;border-radius:99px;padding:1px 7px}
+.tab.u .badge{background:#1a1a44;color:#8888ee}
+.tab.c .badge{background:#0a1f0a;color:#44bb44}
+
+/* Card */
+.card{background:var(–card);border:1px solid var(–border);border-radius:14px;padding:18px;margin-bottom:12px}
+.card.cv{border-color:#1a2e1a}
+.frow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.frow+.frow{margin-top:10px}
+.field{flex:1;min-width:140px}
+.lbl{font-size:9px;letter-spacing:3px;color:var(–muted);margin-bottom:6px}
+.lbl.g{color:#2a5a2a}
+input[type=text],input[type=date]{
+width:100%;background:var(–bg);border:1px solid var(–border);
+border-radius:8px;padding:11px 13px;color:var(–text);font-size:12px;
+outline:none;font-family:inherit;transition:border-color .2s
+}
+input[type=text]:focus{border-color:var(–accent)}
+input.gi{border-color:#1a2e1a}
+input.gi:focus{border-color:var(–accent2)}
+input[type=date]{border-color:#1a2e1a;color-scheme:dark}
+input[type=date]:focus{border-color:var(–accent2)}
+.abtn{background:var(–accent);border:none;border-radius:8px;color:#fff;
+font-size:20px;width:44px;height:44px;cursor:pointer;flex-shrink:0;
+transition:all .15s;font-weight:700;font-family:inherit}
+.abtn.g{background:var(–accent2)}
+.abtn:hover:not(:disabled){opacity:.8;transform:scale(1.06)}
+.abtn:disabled{opacity:.35;cursor:default}
+.abtn.ok{background:var(–accent2)!important}
+
+/* Search */
+.sw{position:relative;margin-bottom:10px}
+.si{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;color:var(–muted);pointer-events:none}
+.sinp{width:100%;background:var(–card);border:1px solid var(–border);border-radius:10px;
+padding:12px 40px 12px 44px;color:var(–text);font-size:12px;outline:none;font-family:inherit}
+.sinp:focus{border-color:var(–accent)}
+.xbtn{position:absolute;right:12px;top:50%;transform:translateY(-50%);
+background:none;border:none;color:var(–muted);cursor:pointer;font-size:12px}
+
+/* Count */
+.ct{font-size:9px;color:var(–muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;padding-left:2px}
+
+/* List */
+.item{background:var(–card);border:1px solid var(–border);border-radius:10px;
+padding:13px 14px;display:flex;align-items:center;justify-content:space-between;
+gap:10px;margin-bottom:7px;animation:fi .2s ease both;transition:border-color .2s}
+.item:hover{border-color:#2a2a5a}
+.item.cv{border-color:#1a2a1a}
+.item.cv:hover{border-color:#1a4a1a}
+.il{flex:1;min-width:0}
+.iname{font-size:13px;font-weight:700;color:var(–text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.iudid{font-size:11px;color:var(–accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ir{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.db{background:none;border:1px solid var(–border);border-radius:6px;color:var(–muted);
+cursor:pointer;font-size:11px;padding:3px 8px;font-family:inherit;transition:all .15s}
+.db:hover{border-color:#aa3333;color:#ff6666}
+.cy{background:#2a0a0a;border:none;border-radius:6px;color:#ff6666;font-size:11px;padding:4px 9px;cursor:pointer;font-family:inherit}
+.cn{background:var(–border);border:none;border-radius:6px;color:#888;font-size:11px;padding:4px 9px;cursor:pointer;font-family:inherit}
+mark{background:#ffe06644;color:#ffe066;border-radius:2px;padding:0 2px}
+.cmeta{font-size:11px;color:#2a6a2a}
+.nline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.gbadge{font-size:10px;border-radius:4px;padding:1px 7px;font-weight:700}
+.empty{text-align:center;color:var(–muted);font-size:13px;padding:50px 0}
+
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <span class="hdr-icon">▣</span>
+    <h1>DEVICE REGISTRY</h1>
+    <p>UDID · CERTIFICATS · GARANTIES</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab u" id="tab-u" onclick="go('u')">⬡ UDID <span class="badge" id="bu">0</span></button>
+    <button class="tab" id="tab-c" onclick="go('c')">✦ CERTIFICATS <span class="badge" id="bc">0</span></button>
+  </div>
+
+  <!-- UDID Form -->
+
+  <div class="card" id="fu">
+    <div class="frow">
+      <div class="field"><div class="lbl">NOM</div><input type="text" id="un" placeholder="ex. iPhone de Marc" onkeydown="if(event.key==='Enter')au()"></div>
+      <div class="field"><div class="lbl">UDID</div><input type="text" id="uu" placeholder="00008120-001234ABCDEF" onkeydown="if(event.key==='Enter')au()" spellcheck="false"></div>
+      <button class="abtn" id="ub" onclick="au()">+</button>
+    </div>
+  </div>
+
+  <!-- Cert Form -->
+
+  <div class="card cv" id="fc" style="display:none">
+    <div class="frow">
+      <div class="field"><div class="lbl g">APPAREIL</div><input type="text" class="gi" id="cn" placeholder="ex. MacBook Pro 14&quot;"></div>
+      <div class="field"><div class="lbl g">VENDEUR</div><input type="text" class="gi" id="cv" placeholder="ex. Apple Store…"></div>
+    </div>
+    <div class="frow">
+      <div class="field"><div class="lbl g">FIN GARANTIE</div><input type="date" id="cg"></div>
+      <div class="field"><div class="lbl g">NOTE</div><input type="text" class="gi" id="ct" placeholder="Numéro de série…" onkeydown="if(event.key==='Enter')ac()"></div>
+      <button class="abtn g" id="cb" onclick="ac()">+</button>
+    </div>
+  </div>
+
+  <!-- Search -->
+
+  <div class="sw">
+    <span class="si">⌕</span>
+    <input class="sinp" id="sq" placeholder="Rechercher…" oninput="rl()">
+    <button class="xbtn" id="xb" onclick="cs()" style="display:none">✕</button>
+  </div>
+  <div class="ct" id="ct">0 entrée</div>
+  <div id="list"></div>
+</div>
+
+<script>
+const K={u:'dreg_udid_v3',c:'dreg_cert_v3'};
+let tab='u', did=null;
+let U=[], C=[];
+
+function load(){
+  try{U=JSON.parse(localStorage.getItem(K.u)||'[]')}catch{U=[]}
+  try{C=JSON.parse(localStorage.getItem(K.c)||'[]')}catch{C=[]}
+}
+function save(){
+  try{localStorage.setItem(K.u,JSON.stringify(U))}catch{}
+  try{localStorage.setItem(K.c,JSON.stringify(C))}catch{}
+}
+function gid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hl(t,q){
+  if(!q||!t)return esc(t);
+  const i=t.toLowerCase().indexOf(q.toLowerCase());
+  if(i<0)return esc(t);
+  return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length));
+}
+function gi(d){
+  if(!d)return null;
+  const df=Math.ceil((new Date(d+'T00:00:00')-new Date())/86400000);
+  if(df<0)return{l:'Expirée',c:'#ff4d4d',b:'#ff4d4d22'};
+  if(df<=30)return{l:df+'j restants',c:'#ffb347',b:'#ffb34722'};
+  return{l:df+'j restants',c:'#44cc44',b:'#44cc4422'};
+}
+function flash(id){
+  const b=document.getElementById(id);
+  b.textContent='✓';b.classList.add('ok');
+  setTimeout(()=>{b.textContent='+';b.classList.remove('ok')},1500);
+}
+function go(t){
+  tab=t;did=null;
+  document.getElementById('sq').value='';
+  document.getElementById('xb').style.display='none';
+  document.getElementById('fu').style.display=t==='u'?'':'none';
+  document.getElementById('fc').style.display=t==='c'?'':'none';
+  document.getElementById('tab-u').className='tab'+(t==='u'?' u':'');
+  document.getElementById('tab-c').className='tab'+(t==='c'?' c':'');
+  rl();
+}
+function au(){
+  const n=document.getElementById('un').value.trim();
+  const u=document.getElementById('uu').value.trim();
+  if(!n||!u)return;
+  U.unshift({id:gid(),name:n,udid:u,at:Date.now()});
+  save();
+  document.getElementById('un').value='';
+  document.getElementById('uu').value='';
+  document.getElementById('un').focus();
+  flash('ub');ub();rl();
+}
+function ac(){
+  const n=document.getElementById('cn').value.trim();
+  const v=document.getElementById('cv').value.trim();
+  if(!n||!v)return;
+  C.unshift({id:gid(),name:n,vendeur:v,garantie:document.getElementById('cg').value,note:document.getElementById('ct').value.trim(),at:Date.now()});
+  save();
+  ['cn','cv','cg','ct'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('cn').focus();
+  flash('cb');ub();rl();
+}
+function del(id){
+  if(tab==='u')U=U.filter(e=>e.id!==id);
+  else C=C.filter(e=>e.id!==id);
+  save();did=null;ub();rl();
+}
+function cs(){document.getElementById('sq').value='';document.getElementById('xb').style.display='none';rl()}
+function ub(){document.getElementById('bu').textContent=U.length;document.getElementById('bc').textContent=C.length}
+function rl(){
+  const q=document.getElementById('sq').value;
+  document.getElementById('xb').style.display=q?'':'none';
+  const ql=q.toLowerCase();
+  const src=tab==='u'?U:C;
+  const f=ql?src.filter(e=>tab==='u'
+    ?e.name.toLowerCase().includes(ql)||e.udid.toLowerCase().includes(ql)
+    :e.name.toLowerCase().includes(ql)||e.vendeur.toLowerCase().includes(ql)||(e.note||'').toLowerCase().includes(ql)
+  ):src;
+  document.getElementById('ct').textContent=q
+    ?f.length+' résultat'+(f.length!==1?'s':'')+' sur '+src.length
+    :src.length+' entrée'+(src.length!==1?'s':'');
+  if(!f.length){document.getElementById('list').innerHTML='<div class="empty">'+(q?'Aucun résultat.':'Aucune entrée — ajoutez-en une !')+'</div>';return}
+  document.getElementById('list').innerHTML=f.map((e,i)=>{
+    const d=did===e.id
+      ?`<button class="cy" onclick="del('${e.id}')">Suppr.</button><button class="cn" onclick="did=null;rl()">Non</button>`
+      :`<button class="db" onclick="did='${e.id}';rl()">✕</button>`;
+    if(tab==='u')return`<div class="item" style="animation-delay:${i*30}ms"><div class="il"><div class="iname">${hl(e.name,q)}</div><div class="iudid">${hl(e.udid,q)}</div></div><div class="ir">${d}</div></div>`;
+    const g=gi(e.garantie);
+    const gb=g?`<span class="gbadge" style="background:${g.b};color:${g.c}">${g.l}</span>`:'';
+    const gd=e.garantie?`<span class="cmeta">📅 ${new Date(e.garantie+'T00:00:00').toLocaleDateString('fr-FR')}</span>`:'';
+    const nt=e.note?`<span class="cmeta" style="color:#2a5a2a">· ${hl(e.note,q)}</span>`:'';
+    return`<div class="item cv" style="animation-delay:${i*30}ms"><div class="il"><div class="nline"><div class="iname">${hl(e.name,q)}</div>${gb}</div><div style="display:flex;gap:12px;flex-wrap:wrap"><span class="cmeta">🏪 ${hl(e.vendeur,q)}</span>${gd}${nt}</div></div><div class="ir">${d}</div></div>`;
+  }).join('');
+}
+load();ub();rl();
+</script>
+
+</body>
+</html>
